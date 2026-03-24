@@ -1,0 +1,52 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: web_app:latest
+    container_name: web_app
+    ports:
+      - "8084:8084"
+    env_file:
+      - .env
+    depends_on:
+      - mariadb
+      - redis
+    networks:
+      - backend
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb
+    environment:
+      MARIADB_DATABASE: cosmetics_db
+      MARIADB_ROOT_PASSWORD: root@123
+      MARIADB_USER: admin
+      MARIADB_PASSWORD: admin@123
+    ports:
+      - "3310:3306"
+    healthcheck:
+        test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+        interval: 5s
+        timeout: 5s
+        retries: 10
+    networks:
+      - backend
+
+  adminer:
+    image: adminer
+    container_name: adminer_ui
+    ports:
+      - "9999:8080"
+    networks:
+      - backend
+
+  redis:
+    image: redis:8.6.0
+    container_name: redis-backend
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+networks:
+  backend:
+    driver: bridge
